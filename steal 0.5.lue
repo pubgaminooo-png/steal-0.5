@@ -1,0 +1,220 @@
+-- BANDY HUB - Lite Version
+-- Compact and stable
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+-- Config
+local Config = {
+    Speed = 60,
+    Jump = 100,
+    SpeedHack = false,
+    GodMode = false,
+    AntiFling = false,
+    NoClip = false
+}
+
+-- UI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BandyHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 250, 0, 280)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -140)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 8)
+Corner.Parent = MainFrame
+
+-- Header
+local Header = Instance.new("TextLabel")
+Header.Size = UDim2.new(1, 0, 0, 40)
+Header.BackgroundColor3 = Color3.fromRGB(80, 60, 140)
+Header.Text = "bandy hub"
+Header.TextColor3 = Color3.fromRGB(255, 255, 255)
+Header.TextSize = 18
+Header.Font = Enum.Font.GothamBold
+Header.Parent = MainFrame
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 8)
+HeaderCorner.Parent = Header
+
+-- Content
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, -20, 1, -50)
+Content.Position = UDim2.new(0, 10, 0, 45)
+Content.BackgroundTransparency = 1
+Content.Parent = MainFrame
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 6)
+Layout.Parent = Content
+
+-- Toggle function
+local function CreateToggle(name, default, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, 0, 0, 35)
+    Frame.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    Frame.BorderSizePixel = 0
+    Frame.Parent = Content
+    
+    local FrameCorner = Instance.new("UICorner")
+    FrameCorner.CornerRadius = UDim.new(0, 6)
+    FrameCorner.Parent = Frame
+    
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -45, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = name
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.TextSize = 13
+    Label.Font = Enum.Font.Gotham
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+    
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0, 35, 0, 25)
+    Btn.Position = UDim2.new(1, -42, 0.5, -12)
+    Btn.BackgroundColor3 = default and Color3.fromRGB(100, 200, 100) or Color3.fromRGB(60, 60, 75)
+    Btn.Text = default and "ON" or "OFF"
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Btn.TextSize = 10
+    Btn.Font = Enum.Font.GothamBold
+    Btn.Parent = Frame
+    
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 4)
+    BtnCorner.Parent = Btn
+    
+    local enabled = default
+    Btn.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        Btn.BackgroundColor3 = enabled and Color3.fromRGB(100, 200, 100) or Color3.fromRGB(60, 60, 75)
+        Btn.Text = enabled and "ON" or "OFF"
+        callback(enabled)
+    end)
+end
+
+-- Create toggles
+CreateToggle("Speed Hack", false, function(state)
+    Config.SpeedHack = state
+    if state then
+        humanoid.WalkSpeed = Config.Speed
+    else
+        humanoid.WalkSpeed = 16
+    end
+end)
+
+CreateToggle("God Mode", false, function(state)
+    Config.GodMode = state
+    if state then
+        humanoid.MaxHealth = math.huge
+        humanoid.Health = math.huge
+    end
+end)
+
+CreateToggle("Anti-Fling", false, function(state)
+    Config.AntiFling = state
+    if state then
+        pcall(function() hrp:SetNetworkOwner(player) end)
+    end
+end)
+
+CreateToggle("NoClip", false, function(state)
+    Config.NoClip = state
+end)
+
+-- Footer
+local Footer = Instance.new("TextLabel")
+Footer.Size = UDim2.new(1, 0, 0, 25)
+Footer.Position = UDim2.new(0, 0, 1, -25)
+Footer.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+Footer.Text = "v1.0 | RightShift to toggle"
+Footer.TextColor3 = Color3.fromRGB(150, 150, 170)
+Footer.TextSize = 10
+Footer.Font = Enum.Font.Gotham
+Footer.Parent = MainFrame
+
+local FooterCorner = Instance.new("UICorner")
+FooterCorner.CornerRadius = UDim.new(0, 8)
+FooterCorner.Parent = Footer
+
+-- Main loops
+RunService.Heartbeat:Connect(function()
+    if not character or not character.Parent then return end
+    if not humanoid or not humanoid.Parent then return end
+    if not hrp or not hrp.Parent then return end
+    
+    -- God Mode
+    if Config.GodMode then
+        if humanoid.Health < humanoid.MaxHealth then
+            humanoid.Health = humanoid.MaxHealth
+        end
+    end
+    
+    -- Anti-Fling
+    if Config.AntiFling then
+        pcall(function() hrp:SetNetworkOwner(player) end)
+        local velocity = hrp.AssemblyLinearVelocity
+        if velocity.Magnitude > 80 then
+            hrp.AssemblyLinearVelocity = Vector3.new(0, math.clamp(velocity.Y, -50, 50), 0)
+            hrp.AssemblyAngularVelocity = Vector3.zero
+        end
+    end
+end)
+
+-- NoClip
+RunService.Stepped:Connect(function()
+    if not Config.NoClip then return end
+    if not character or not character.Parent then return end
+    for _, part in pairs(character:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.CanCollide = false
+        end
+    end
+end)
+
+-- Character reset
+player.CharacterAdded:Connect(function(newChar)
+    character = newChar
+    humanoid = newChar:WaitForChild("Humanoid")
+    hrp = newChar:WaitForChild("HumanoidRootPart")
+    
+    if Config.GodMode then
+        humanoid.MaxHealth = math.huge
+        humanoid.Health = math.huge
+    end
+    if Config.SpeedHack then
+        humanoid.WalkSpeed = Config.Speed
+    end
+    if Config.AntiFling then
+        pcall(function() hrp:SetNetworkOwner(player) end)
+    end
+end)
+
+-- Toggle menu
+local menuVisible = true
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        menuVisible = not menuVisible
+        MainFrame.Visible = menuVisible
+    end
+end)
+
+print("[bandy hub] Lite version loaded!")
+print("Press RightShift to toggle menu")
